@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Pulse is one live reaction board on Stellar. Tap a reaction and everyone watching sees it at once." />
+    <meta name="theme-color" content="#000000" />
+    <title>Pulse · Live reactions on Stellar</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="/" aria-label="Pulse home">
+        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+          <rect width="28" height="28" rx="8" fill="#fff" />
+          <path d="M4 14h4l2.5-6 4 12 2.5-6H24" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>Pulse</span>
+      </a>
+      <span class="live" id="live" data-state="wait"><i></i><span id="liveText">Connecting</span></span>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">One board, shared by everyone</p>
+        <h1>React live.<br />Everyone sees it.</h1>
+        <p class="lead">Tap a reaction. It lands on a fast session on top of Stellar in a blink, and every open page updates on its own.</p>
+      </section>
+
+      <section class="board" aria-labelledby="boardTitle">
+        <div class="boardHead">
+          <h2 id="boardTitle">Live board</h2>
+          <p class="total"><span id="total">–</span> reactions</p>
+        </div>
+
+        <div class="reactions" id="reactions">
+          <button class="react" data-kind="0" disabled aria-label="Send love">
+            <span class="emoji" aria-hidden="true">❤️</span><span class="name">Love</span><span class="count" id="c0">–</span>
+          </button>
+          <button class="react" data-kind="1" disabled aria-label="Send fire">
+            <span class="emoji" aria-hidden="true">🔥</span><span class="name">Fire</span><span class="count" id="c1">–</span>
+          </button>
+          <button class="react" data-kind="2" disabled aria-label="Send a clap">
+            <span class="emoji" aria-hidden="true">👏</span><span class="name">Clap</span><span class="count" id="c2">–</span>
+          </button>
+          <button class="react" data-kind="3" disabled aria-label="Send wow">
+            <span class="emoji" aria-hidden="true">😮</span><span class="name">Wow</span><span class="count" id="c3">–</span>
+          </button>
+        </div>
+
+        <div class="bars" aria-hidden="true">
+          <div class="bar"><span id="b0"></span></div>
+          <div class="bar"><span id="b1"></span></div>
+          <div class="bar"><span id="b2"></span></div>
+          <div class="bar"><span id="b3"></span></div>
+        </div>
+
+        <p id="notice" role="status">Connecting to the live session…</p>
+
+        <div class="actions">
+          <button id="save" class="primary" disabled>Save to Stellar</button>
+          <span class="mine" id="mine"></span>
+        </div>
+      </section>
+
+      <section class="stats" aria-label="What Stellar has saved">
+        <div class="stat">
+          <p class="label">Saved on Stellar</p>
+          <p class="value" id="savedTotal">–</p>
+          <p class="sub" id="savedSplit">Last saved copy of the board</p>
+        </div>
+        <div class="stat">
+          <p class="label">Session speed</p>
+          <p class="value" id="speed">–</p>
+          <p class="sub" id="block">Live block number</p>
+        </div>
+        <div class="stat">
+          <p class="label">Your reactions</p>
+          <p class="value" id="yours">0</p>
+          <p class="sub">Sent from this page</p>
+        </div>
+      </section>
+
+      <section class="how">
+        <h2>How it works</h2>
+        <ol>
+          <li><strong>Tap.</strong> Your reaction goes to a Flyby session, a fast chain that makes a block about every 10 milliseconds while people use it.</li>
+          <li><strong>Everyone sees it.</strong> The session tells every open page about each change, so the counts move without a refresh.</li>
+          <li><strong>Save to Stellar.</strong> Anyone can save. Stellar keeps the saved board and refuses any copy where a reaction went down.</li>
+        </ol>
+      </section>
+
+      <section class="proof">
+        <h2>On Stellar testnet</h2>
+        <dl class="ids">
+          <div><dt>Pulse on Stellar</dt><dd id="homeId">–</dd></div>
+          <div><dt>Pulse on the session</dt><dd id="appId">–</dd></div>
+          <div><dt>Board lock</dt><dd id="lockId">–</dd></div>
+        </dl>
+        <p class="fine">Test money only. Flyby is an unaudited testnet prototype. People using it trust the session operator, because there are no fraud proofs.</p>
+      </section>
+    </main>
+
+    <footer>
+      <span>Pulse runs on <a href="https://flyby.network" rel="noopener">Flyby</a>, built on Project Thruput.</span>
+      <a href="https://github.com/henrysammarfo/pulse" rel="noopener">Source on GitHub</a>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

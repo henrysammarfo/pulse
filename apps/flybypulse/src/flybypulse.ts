@@ -43,12 +43,12 @@ export namespace flybypulse {
 
     export interface Config { "port": __gh_protocol.ContractAddress; "home": __gh_codegen.flyby_engine$v0_1$StellarAddress; }
 
-    export type PulseError = 1n | 2n | 3n | 4n | 5n | 6n;
+    export type PulseError = 1n | 2n | 3n | 4n | 5n | 6n | 7n;
 
     export interface ReactEvent extends __gh_client_contract.DecodedContractEvent<
       "ReactEvent",
       { "delegation": bigint },
-      { "kind": bigint; "love": bigint; "fire": bigint; "clap": bigint; "wow": bigint }
+      { "kind": bigint }
     > {}
 
     export interface ReactEventFilter {
@@ -256,6 +256,7 @@ export const spec: __gh_client_contract.ContractSpec = {
           { name: __gh_s("NotHere"), value: 4n },
           { name: __gh_s("BadState"), value: 5n },
           { name: __gh_s("NoSuchReaction"), value: 6n },
+          { name: __gh_s("SavedTooSoon"), value: 7n },
         ],
       },
     },
@@ -282,10 +283,6 @@ export const spec: __gh_client_contract.ContractSpec = {
       ],
       fields: [
         { name: __gh_s("kind"), ty: { v: __gh_contract_spec.ContractTypeKind.U32 } },
-        { name: __gh_s("love"), ty: { v: __gh_contract_spec.ContractTypeKind.U64 } },
-        { name: __gh_s("fire"), ty: { v: __gh_contract_spec.ContractTypeKind.U64 } },
-        { name: __gh_s("clap"), ty: { v: __gh_contract_spec.ContractTypeKind.U64 } },
-        { name: __gh_s("wow"), ty: { v: __gh_contract_spec.ContractTypeKind.U64 } },
       ],
     },
     {
@@ -530,6 +527,7 @@ export const flybypulse = {
       "NotHere": 4n,
       "BadState": 5n,
       "NoSuchReaction": 6n,
+      "SavedTooSoon": 7n,
     },
     ReactEvent: __gh_client_contract.defineContractEvent<
       "ReactEvent",
@@ -548,10 +546,6 @@ export const flybypulse = {
       ],
       fields: [
         { name: "kind", type: spec.events[0]!.fields[0]!.ty },
-        { name: "love", type: spec.events[0]!.fields[1]!.ty },
-        { name: "fire", type: spec.events[0]!.fields[2]!.ty },
-        { name: "clap", type: spec.events[0]!.fields[3]!.ty },
-        { name: "wow", type: spec.events[0]!.fields[4]!.ty },
       ],
       codecs: __gh_codecs,
     }),

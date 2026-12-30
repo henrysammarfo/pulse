@@ -24,6 +24,8 @@ pub enum PulseError {
     BadState = 5,
     /// A reaction is 0 (love), 1 (fire), 2 (clap) or 3 (wow).
     NoSuchReaction = 6,
+    /// Somebody saved less than 5 seconds ago.
+    SavedTooSoon = 7,
 }
 
 #[contract_type]
@@ -34,16 +36,12 @@ pub struct Config {
     pub home: StellarAddress,
 }
 
-/// Someone added a reaction. Carries the whole board after it.
+/// Someone added a reaction. Pages read the board again when they hear it.
 #[derive(Event, Clone, Debug)]
 pub struct ReactEvent {
     #[topic]
     pub delegation: u64,
     pub kind: u32,
-    pub love: u64,
-    pub fire: u64,
-    pub clap: u64,
-    pub wow: u64,
 }
 
 /// The board was saved to Stellar.
@@ -61,7 +59,11 @@ pub struct Pulse {
     /// The loan the board is here under. Missing while it is home.
     here: Value<u64>,
     board: Node<Sums<Board>>,
+    /// When the board was last saved, in nanoseconds.
+    last_save: Value<u64>,
 }
+
+const SAVE_GAP_NS: u64 = 5_000_000_000;
 
 impl Pulse {
     fn is_here(&self, delegation: u64) -> bool {
@@ -100,27 +102,30 @@ impl Pulse {
         self.board.add(|board| {
             board.react(kind);
         });
-        let b = self.current();
-        log_event(&ReactEvent {
-            delegation,
-            kind,
-            love: b.love,
-            fire: b.fire,
-            clap: b.clap,
-            wow: b.wow,
-        });
+        log_event(&ReactEvent { delegation, kind });
     }
 
     /// Saves the whole board to Stellar. Anyone may ask.
     pub fn save(&mut self, delegation: u64) {
         ensure(self.is_here(delegation), PulseError::NotHere);
+        let now: u64 = *get_block_timepoint();
+        if let Some(last) = self.last_save.try_get().none_if_missing() {
+            ensure(
+                now.saturating_sub(last) >= SAVE_GAP_NS,
+                PulseError::SavedTooSoon,
+            );
+        }
+        self.last_save.set_exclusive(&now);
         let board = self.current();
         let state = board.to_state();
         // Written anew, as that is exclusive: a reaction in this block has to run again rather than be left out.
         self.board.delete_exclusive();
         self.board.add(|sums| *sums = board.clone());
         self.config.get().port.client().commit(delegation, state);
-        log_event(&SaveEvent { delegation, total: board.total() });
+        log_event(&SaveEvent {
+            delegation,
+            total: board.total(),
+        });
     }
 }
 
@@ -150,7 +155,10 @@ impl FlybyApp for Pulse {
     /// The board goes home when its owner asks for it on Stellar.
     fn flyby_release(&mut self, delegation: u64) {
         let port = self.config.get().port;
-        ensure(get_caller() == port.client().operator(), PulseError::NotAllowed);
+        ensure(
+            get_caller() == port.client().operator(),
+            PulseError::NotAllowed,
+        );
         ensure(self.is_here(delegation), PulseError::NotHere);
         let board = self.current();
         let state = board.to_state();
